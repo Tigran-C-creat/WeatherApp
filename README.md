@@ -80,6 +80,7 @@ WeatherApp.sln        — решение
 
 ## 📷 Скриншоты 
 <img width="1788" height="802" alt="Снимок экрана 2026-03-25 142414" src="https://github.com/user-attachments/assets/60db0350-98e7-4b98-a97e-49afea45b030" />
+<img width="1796" height="827" alt="Снимок экрана 2026-03-25 142954" src="https://github.com/user-attachments/assets/5d6ef416-50bc-4148-a960-fa3eeae66db6" />
 
 ---
 
