@@ -1,0 +1,129 @@
+﻿@{
+    ViewBag.Title = "Погода в Москве";
+}
+
+<div id="loading" class="text-center mt-5">
+    <h3>Загрузка...</h3>
+</div>
+
+<div id="error" style="display:none;" class="text-center mt-5">
+    <h3>Ошибка загрузки</h3>
+    <button id="retryBtn" class="btn btn-primary mt-2">Повторить</button>
+</div>
+
+<style>
+    body {
+        background: linear-gradient(180deg, #0d3b5a, #145a8d);
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        color: #e8f4ff;
+        font-family: "Segoe UI", sans-serif;
+    }
+
+    #weather {
+        background: #156a9c;
+        border-radius: 18px;
+        padding: 28px;
+        color: #e8f4ff;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .card {
+        background: #1b7fbd !important;
+        border: none;
+        color: #e8f4ff;
+        border-radius: 14px;
+        box-shadow: 0 0 12px rgba(27, 127, 189, 0.6);
+    }
+
+        .card p, .card h4, .card h5, .card div {
+            color: #e8f4ff;
+        }
+
+        .card img {
+            filter: brightness(1.0);
+        }
+
+    h2, h4 {
+        color: #d2ecff;
+    }
+</style>
+
+
+
+
+<div id="weather" style="display:none;" class="container mt-4"></div>
+
+@section scripts {
+    <script>
+        $(document).ready(function () {
+            loadWeather();
+        });
+
+        function loadWeather() {
+            $("#loading").show();
+            $("#error").hide();
+            $("#weather").hide();
+
+            $.ajax({
+                url: "/api/weather",
+                method: "GET",
+                success: function (data) {
+                    $("#loading").hide();
+                    $("#weather").show().html(renderWeather(data));
+                },
+                error: function () {
+                    $("#loading").hide();
+                    $("#error").show();
+                }
+            });
+        }
+
+        $("#retryBtn").click(loadWeather);
+
+        function renderWeather(data) {
+            return `
+                            <h2 class="mb-4">Погода в Москве</h2>
+
+                            <!-- Текущая погода -->
+                            <div class="card mb-4 p-3">
+                                <h4>Сейчас</h4>
+                                <p><strong>${data.temperature}°C</strong>, ${data.description}</p>
+                                <p>Ветер: ${data.windSpeed.toFixed(1)} м/с</p>
+                            </div>
+
+                            <!-- Почасовая -->
+                            <h4>Почасовая</h4>
+                            <div class="d-flex overflow-auto mb-4" style="gap: 10px;">
+                                ${data.hourly.map(h => `
+                                    <div class="card p-2 text-center" style="min-width: 90px;">
+                                        <div>${h.time}</div>
+                                        <img src="${h.icon}" width="40" />
+                                        <div>${h.temp}°C</div>
+                                    </div>
+                                `).join("")}
+                            </div>
+
+                            <!-- Прогноз на 3 дня -->
+                            <h4>Прогноз на 3 дня</h4>
+                            <div class="row">
+                                ${data.forecast.map(d => `
+                                    <div class="col-md-4">
+                                        <div class="card p-3 mb-3 text-center">
+                                            <h5>${d.date}</h5>
+
+                                            <div class="weather-desc">
+                                                <img src="${d.icon}" width="24" />
+                                                <span>${d.description}</span>
+                                            </div>
+
+                                            <p>${d.minTemp}°C — ${d.maxTemp}°C</p>
+                                        </div>
+                                    </div>
+                                `).join("")}
+                            </div>
+                        `;
+        }
+    </script>
+}
